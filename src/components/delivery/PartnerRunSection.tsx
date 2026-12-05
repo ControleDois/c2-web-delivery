@@ -137,8 +137,7 @@ export function PartnerRunSection({ token, order, run, onRun }: Props) {
 
           {(run.status === 'collected' || run.status === 'in_route') && (
             <p className="text-[12.5px] text-[var(--ink-soft)]">
-              Código de entrega do cliente: <b className="font-mono text-[var(--ink)]">{run.delivery_code}</b> (enviado no WhatsApp quando a
-              rota começa)
+              Código de entrega do cliente: <b className="font-mono text-[var(--ink)]">{run.delivery_code}</b> (4 últimos números do celular dele; o cliente vê no cardápio)
             </p>
           )}
 
