@@ -5,6 +5,8 @@ import { ApiError } from '../lib/api'
 import { OrderCard } from '../components/delivery/OrderCard'
 import { OrderDetailModal } from '../components/delivery/OrderDetailModal'
 import { CourierPickerModal } from '../components/delivery/CourierPickerModal'
+import { PartnersModal } from '../components/delivery/PartnersModal'
+import { usePartnerRuns } from '../hooks/usePartnerRuns'
 import { BellIcon, RefreshIcon, SearchIcon } from '../components/icons'
 import type { AuthSession, AuthCompany } from '../lib/auth'
 import { audioUnlocked, playAlert, subscribeAudioState, unlockAudio } from '../lib/alertSound'
@@ -43,6 +45,9 @@ export function BoardPage({ session, company }: BoardPageProps) {
 
   const { orders, loading, error, connected, newIds, couriers, reload, changeStatus, setCourier, acknowledge } =
     useDeliveryBoard(session, company, soundEnabled)
+
+  const partners = usePartnerRuns(session, company)
+  const [partnersOpen, setPartnersOpen] = useState(false)
 
   const unlocked = useSyncExternalStore(subscribeAudioState, audioUnlocked)
 
@@ -207,6 +212,13 @@ export function BoardPage({ session, company }: BoardPageProps) {
           )}
           <button
             type="button"
+            onClick={() => setPartnersOpen(true)}
+            className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-[var(--ink-soft)] hover:bg-[var(--page)] hover:text-[var(--ink)]"
+          >
+            Entregadores parceiros
+          </button>
+          <button
+            type="button"
             onClick={reload}
             title="Atualizar"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--page)] hover:text-[var(--ink)]"
@@ -262,6 +274,7 @@ export function BoardPage({ session, company }: BoardPageProps) {
                         busy={busyId === order.id}
                         onOpen={() => openOrder(order)}
                         onAdvance={(status) => handleAdvance(order, status)}
+                        partnerRun={partners.runs[order.id]}
                       />
                     ))
                   )}
@@ -281,7 +294,14 @@ export function BoardPage({ session, company }: BoardPageProps) {
           onClose={() => setSelectedId(null)}
           onAdvance={(status) => handleAdvance(selected, status)}
           onAssignCourier={(courierId) => handleAssignCourier(selected, courierId)}
+          token={session.token.token}
+          partnerRun={partners.runs[selected.id] ?? null}
+          onPartnerRun={partners.put}
         />
+      )}
+
+      {partnersOpen && (
+        <PartnersModal token={session.token.token} companyId={company.id} onClose={() => setPartnersOpen(false)} />
       )}
 
       {pickingFor && (

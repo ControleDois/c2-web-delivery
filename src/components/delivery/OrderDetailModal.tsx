@@ -11,6 +11,8 @@ import {
   type DeliveryStatus,
 } from '../../lib/delivery'
 import { CloseIcon, PrinterIcon, WhatsappIcon } from '../icons'
+import type { PartnerRun } from '../../lib/partners'
+import { PartnerRunSection } from './PartnerRunSection'
 
 interface OrderDetailModalProps {
   order: DeliveryOrder
@@ -20,6 +22,9 @@ interface OrderDetailModalProps {
   onClose: () => void
   onAdvance: (status: DeliveryStatus) => void
   onAssignCourier: (courierId: string | null) => void
+  token: string
+  partnerRun: PartnerRun | null
+  onPartnerRun: (run: PartnerRun) => void
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -39,6 +44,9 @@ export function OrderDetailModal({
   onClose,
   onAdvance,
   onAssignCourier,
+  token,
+  partnerRun,
+  onPartnerRun,
 }: OrderDetailModalProps) {
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const next = getNextAction(order)
@@ -146,6 +154,8 @@ export function OrderDetailModal({
               </div>
             )}
           </div>
+
+          <PartnerRunSection token={token} order={order} run={partnerRun} onRun={onPartnerRun} />
 
           <table className="mt-4 w-full text-[13px]">
             <thead>

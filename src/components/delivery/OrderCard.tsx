@@ -10,6 +10,8 @@ import {
   type DeliveryOrder,
   type DeliveryStatus,
 } from '../../lib/delivery'
+import type { PartnerRun } from '../../lib/partners'
+import { PartnerRunBadge } from './PartnerRunSection'
 import { ClockIcon, TruckIcon, BagIcon, UserIcon } from '../icons'
 
 interface OrderCardProps {
@@ -19,6 +21,7 @@ interface OrderCardProps {
   busy: boolean
   onOpen: () => void
   onAdvance: (status: DeliveryStatus) => void
+  partnerRun?: PartnerRun | null
 }
 
 function elapsedTone(minutes: number, finished: boolean) {
@@ -28,7 +31,7 @@ function elapsedTone(minutes: number, finished: boolean) {
   return 'bg-[var(--green-100)] text-[var(--green-600)]'
 }
 
-export function OrderCard({ order, now, isNew, busy, onOpen, onAdvance }: OrderCardProps) {
+export function OrderCard({ order, now, isNew, busy, onOpen, onAdvance, partnerRun }: OrderCardProps) {
   const finished = order.status === 'completed' || order.status === 'canceled'
   const minutes = elapsedMinutes(order.created_at, now)
   const next = getNextAction(order)
@@ -80,6 +83,8 @@ export function OrderCard({ order, now, isNew, busy, onOpen, onAdvance }: OrderC
             )}
           </p>
         )}
+
+        <PartnerRunBadge run={partnerRun} />
 
         <div className="mt-2 flex items-center justify-between text-[12px]">
           <span className="text-[var(--muted)]">
