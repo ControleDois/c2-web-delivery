@@ -13,6 +13,7 @@ import {
 import { CloseIcon, PrinterIcon, WhatsappIcon } from '../icons'
 import type { PartnerRun } from '../../lib/partners'
 import { PartnerRunSection } from './PartnerRunSection'
+import { NnfoodCancel, NnfoodOrderInfo } from './NnfoodOrderInfo'
 
 interface OrderDetailModalProps {
   order: DeliveryOrder
@@ -56,7 +57,7 @@ export function OrderDetailModal({
   const whatsappUrl = phoneDigits
     ? `https://wa.me/${phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`}`
     : null
-  const canCancel = !finished && order.origin !== 'ifood'
+  const canCancel = !finished && order.origin !== 'ifood' && order.origin !== '99food'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
@@ -155,6 +156,8 @@ export function OrderDetailModal({
             )}
           </div>
 
+          <NnfoodOrderInfo order={order} />
+
           <PartnerRunSection token={token} order={order} run={partnerRun} onRun={onPartnerRun} />
 
           <table className="mt-4 w-full text-[13px]">
@@ -238,6 +241,7 @@ export function OrderDetailModal({
                 Cancelar pedido
               </button>
             ))}
+          {order.origin === '99food' && !finished && <NnfoodCancel token={token} orderId={order.id} disabled={busy} />}
           {order.origin === 'ifood' && !finished && (
             <span className="text-[11.5px] text-[var(--muted)]">
               Cancelamento do iFood é feito pelo portal do iFood.

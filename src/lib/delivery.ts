@@ -12,12 +12,37 @@ export interface DeliveryOrderItem {
   observation: string | null
 }
 
+// Dados que só a 99Food manda.
+export interface ExternalOrderDetails {
+  delivered_by: 'store' | 'platform' | 'pickup'
+  paid_online: boolean
+  amount_to_collect: number
+  change_for: number
+  change: number
+  service_fee: number
+  other_fees: number
+  discount_store: number
+  discount_platform: number
+  locator: string | null
+  handover_url: string | null
+  pickup_code: string | null
+  contact_phone: string | null
+  need_cutlery: boolean
+  unlinked_items: string[]
+  courier_name?: string | null
+  courier_phone?: string | null
+  canceled_by?: string | null
+  alert?: string | null
+}
+
 export interface DeliveryOrder {
   id: string
   code: number
   status: DeliveryStatus
   origin: string
   external_display_id: string | null
+  external_order_id?: string | null
+  external_details?: ExternalOrderDetails | null
   fulfillment_type: 'delivery' | 'pickup' | string
   payment_method: string
   subtotal: number
@@ -50,6 +75,19 @@ export function fetchDeliveryBoard(token: string, companyId: string) {
 
 export function updateDeliveryOrderStatus(token: string, id: string, status: DeliveryStatus, courierId?: string) {
   return apiPost<DeliveryOrder>(`/delivery-board/${id}/status`, { status, courier_id: courierId }, token)
+}
+
+export interface CancellationReason {
+  code: string
+  description: string
+}
+
+export function fetchNnfoodCancellationReasons(token: string, id: string) {
+  return apiGet<CancellationReason[]>(`/food/delivery-orders/${id}/99food-cancellation-reasons`, {}, token)
+}
+
+export function cancelNnfoodOrder(token: string, id: string, code: string, note: string) {
+  return apiPost<unknown>(`/food/delivery-orders/${id}/99food-cancel`, { cancellation_code: code, note }, token)
 }
 
 export interface Courier {
@@ -133,6 +171,7 @@ export const STATUS_LABELS: Record<DeliveryStatus, string> = {
 export const ORIGIN_LABELS: Record<string, string> = {
   own: 'Cardápio próprio',
   ifood: 'iFood',
+  '99food': '99Food',
   ze: 'Zé Delivery',
 }
 
@@ -141,6 +180,7 @@ export const PAYMENT_LABELS: Record<string, string> = {
   card: 'Cartão',
   pix: 'Pix',
   ifood: 'Pago no iFood',
+  '99food': 'Pago na 99Food',
 }
 
 export interface NextAction {
